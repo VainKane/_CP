@@ -116,8 +116,25 @@ namespace Sub2
 {
     bool CheckSub() { return true; }
 
+    int id[N];
+
+    int Dist(int i, int j) { return abs(x[i] - x[j]) + abs(y[i] - y[j]); }
     void Process()
     {
+        FOR(i, 1, n) id[i] = i;
+        sort(id + 1, id + n + 1, [](int i, int j)
+        {
+            if (x[i] != x[j]) return x[i] < x[j];
+            return y[i] < y[j];
+        });
+
+        vector<int> e;
+        FOR(i, 2, n) if (Dist(id[i], id[i - 1]) > s) e.push_back(Dist(id[i], id[i - 1]));
+        sort(all(e));
+
+        ll res = 0;
+        REP(i, k) res += e[i];
+        cout << res;
     }
 }
 
@@ -133,6 +150,7 @@ int main()
     FOR(i, 1, n) cin >> x[i] >> y[i];
 
     if (Sub1::CheckSub()) return Sub1::Process(), 0;
+    if (Sub2::CheckSub()) return Sub2::Process(), 0;
 
     return 0;
 }

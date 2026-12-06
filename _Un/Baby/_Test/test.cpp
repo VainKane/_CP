@@ -69,8 +69,10 @@ int main()
     int a = 36;
     set<int> s;
     s.insert(a = 67);
+    s.insert(36);
 
-    cout << *s.begin();
+    auto it = s.lower_bound(67);
+    cout << *prev(it);
     // vector<int> v;
     // FOR(i, 1, 1e6) v.push_back(Count(i));
     // sort(all(v), greater<int>());
