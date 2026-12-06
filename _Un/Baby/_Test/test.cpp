@@ -66,6 +66,11 @@ int CountPrimes(int x)
 
 int main()
 {
+    int a = 36;
+    set<int> s;
+    s.insert(a = 67);
+
+    cout << *s.begin();
     // vector<int> v;
     // FOR(i, 1, 1e6) v.push_back(Count(i));
     // sort(all(v), greater<int>());

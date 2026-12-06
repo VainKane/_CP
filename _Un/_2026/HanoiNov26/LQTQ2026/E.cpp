@@ -1,0 +1,83 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+#define FOR(i, a, b) for (int i = (a), _b = (b); i <= _b; i++)
+#define FORD(i, b, a) for (int i = (b), _a = (a); i >= _a; i--)
+#define REP(i, n) for (int i = 0, _n = (n); i < _n; i++)
+#define BIT(i, x) (((x) >> (i)) & 1)
+#define MK(i) (1LL << (i))
+#define all(v) v.begin(), v.end()
+#define sz(v) ((int)v.size())
+#define F first
+#define S second
+#define name ""
+
+using ll = long long;
+using ii = pair<int, int>;
+
+template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
+template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
+
+int const N = 1009;
+
+int n, h, w, lim;
+
+int x[N];
+int l[N], r[N];
+
+bool dp[2][N][100];
+bool cur;
+
+bool Check()
+{
+    REP(y, h) FOR(v, -lim, lim) if (dp[cur][y][v + lim]) return true;
+    return false;
+}
+
+int main()
+{
+    ios_base::sync_with_stdio(false);
+    cin.tie(0); cout.tie(0);
+
+    int t; cin >> t;
+    while (t--)
+    {
+        cin >> n >> h >> w;
+        FOR(i, 1, n) l[i] = 0, r[i] = h - 1;
+
+        int val;
+        FOR(i, 1, w) cin >> x[i];
+        FOR(i, 1, w) cin >> val, maxi(l[x[i]], val);
+        FOR(i, 1, w) cin >> val, mini(r[x[i]], val);
+
+        lim = sqrt(2 * h); 
+        cur = 1;
+
+        REP(y, h) FOR(v, -lim, lim) dp[cur][y][v + lim] = 0; 
+        dp[cur][h / 2][lim] = 1;
+
+        REP(i, n - 1)
+        {
+            auto Set = [i](int y, int v)
+            {
+                if (y < 0 || y >= h) return;
+                dp[cur ^ 1][y][v + lim] = l[i + 1] <= y && y <= r[i + 1];
+            };
+
+            REP(y, h) FOR(v, -lim, lim) dp[cur ^ 1][y][v + lim] = 0;
+            REP(y, h) FOR(v, -lim, lim) if (dp[cur][y][v + lim])
+            {
+                Set(y + v, v);
+                Set(y + v + 1, v + 1);
+                Set(y + v - 1, v - 1);
+            }
+
+            cur ^= 1;
+        }
+
+        cout << (Check() ? "YES\n" : "NO\n");
+    }
+
+    return 0;
+}

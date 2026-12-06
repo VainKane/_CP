@@ -19,7 +19,7 @@ using ii = pair<int, int>;
 template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
 template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
-int const N = MK(20) + 5;
+int const N = MK(20);
 
 int n, q;
 int a[N];
@@ -50,7 +50,7 @@ void Lazy(int v)
     {
         FOR(u, v << 1, v << 1 | 1)
         {
-            t[u] = 1LL * len[u] * lz[v];
+            t[u] = (ll)len[u] * lz[v];
             lz[u] = lz[v];
         }
 
@@ -63,7 +63,7 @@ void Update(int v, int l, int r, int left, int right, int k, int val, int i)
     if (l > right || r < left) return;
     if (left <= l && right >= r)
     {
-        t[v] = 1LL * len[v] * val;
+        t[v] = (ll)len[v] * val;
         lz[v] = val;
         return;
     }

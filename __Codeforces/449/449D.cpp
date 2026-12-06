@@ -11,30 +11,27 @@ using namespace std;
 #define sz(v) ((int)v.size())
 #define F first
 #define S second
+#define name ""
 
-template <class t> bool maxi(t &x, t const &y)
-{
-    return x < y ? x = y, 1 : 0;
-}
+using ll = long long;
+using ii = pair<int, int>;
 
-template <class t> bool mini(t &x, t const &y)
-{
-    return x > y ? x = y, 1 : 0;
-}
+template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
+template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
 int const N = 1e6 + 5;
 int const MOD = 1e9 + 7;
 
 void Add(int &x, int const &y, int delta)
 {
-    x += delta * y;
-    if (x >= MOD) x -= MOD;
+    x += y * delta;
     if (x < 0) x += MOD;
+    if (x >= MOD) x -= MOD;
 }
 
 int n;
-int f[MK(20) + 5];
 int pw[N];
+int cnt[MK(20)];
 
 int main()
 {
@@ -42,19 +39,19 @@ int main()
     cin.tie(0); cout.tie(0);
 
     cin >> n;
-    FOR(i, 1, n)
-    {
-        int x; cin >> x;
-        f[x]++;
-    }
-
-    REP(i, 20) FOR(x, 0, 1e6) if (!BIT(i, x)) f[x] += f[x | MK(i)];
 
     pw[0] = 1;
-    FOR(i, 1, n) pw[i] = 2 * pw[i - 1] % MOD;
+    FOR(i, 1, n)
+    {
+        pw[i] = pw[i - 1] * 2 % MOD;
+        int x; cin >> x;
+        cnt[x]++;
+    }
+
+    REP(i, 20) REP(mask, MK(20)) if (BIT(i, mask)) cnt[mask ^ MK(i)] += cnt[mask];
 
     int res = 0;
-    FOR(mask, 0, 1e6) Add(res, pw[f[mask]] - 1, __builtin_parity(mask) ? -1 : 1);
+    REP(mask, MK(20)) Add(res, pw[cnt[mask]] - 1, __builtin_parity(mask) ? -1 : 1);
     cout << res;
 
     return 0;

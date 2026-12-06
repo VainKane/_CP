@@ -30,7 +30,7 @@ struct SegmentTree
 	SegmentTree(int _n = 0)
 	{
 		n = _n;
-		t.assign(4 * n, oo);
+		t.assign(4 * n, 0);
 		lz.assign(4 * n, 0);
 	}
 	
@@ -45,17 +45,18 @@ struct SegmentTree
 	
 	void Update(int v, int l, int r, int left, int right, int val)
 	{
-		if (l == r)
+		if (l > right || r < left) return;
+		if (left <= l && right >= r)
 		{
-			t[v] = val;
+			t[v] += val, lz[v] += val;
 			return;
 		}
 		
 		Lazy(v);
 		int mid = l + r >> 1;
 		
-		Update(v << 1, l, mid, l, r, val);
-		Update(v << 1 | 1, mid + 1, r, l, r, val);
+		Update(v << 1, l, mid, left, right, val);
+		Update(v << 1 | 1, mid + 1, r, left, right, val);
 	
 		t[v] = min(t[v << 1], t[v << 1 | 1]);
 	}
@@ -98,8 +99,8 @@ bool Solve()
 	{
 		it.Update(pre[i] + 1, i, 1);
 		it.Update(pre[pre[i]] + 1, pre[i], -1);
-	
-		if (!it.Get(1, n)) return false;
+
+		if (!it.Get(1, i)) return false;
 	}
 
 	return true;
@@ -113,7 +114,7 @@ int main()
 	int t; cin >>t;
 	while (t--)
 	{
-		memset(pre, 0, sizeof pre);
+		memset(last, 0, sizeof last);
 		
 		cin >> n;
 		FOR(i, 1, n)

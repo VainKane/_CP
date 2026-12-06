@@ -11,7 +11,7 @@ using namespace std;
 #define sz(v) ((int)v.size())
 #define F first
 #define S second
-#define name "t45"
+#define name "t52"
 
 using ll = long long;
 using ii = pair<int, int>;
@@ -28,14 +28,21 @@ void GenTest()
 {
     ofstream cout(name".inp");
 
-    int const lim = 1000;
+    int const lim = 10;
+    ll const oo = MK(20);
 
-    int n = Rand(1, lim);
-    int m = Rand(n - 1, lim);
+    int t = Rand(1, 3);
+    cout << t << '\n';
+    
+    while (t--)
+    {
+        int n = Rand(1, lim);
 
-    cout << n << ' ' << m << '\n';
-    FOR(i, 2, n) cout << Rand(1, i - 1) << ' ' << i << ' ' << (char)Rand('a', 'b') << '\n';
-    REP(i, m - n + 1) cout << Rand(1, n) << ' ' << Rand(1, n) << ' ' << (char)Rand('a', 'b') << '\n';
+        cout << n << ' ' << Rand(1, 1LL * n * n) << '\n';
+        FOR(i, 1, n) cout << Rand(1, oo) << ' ';
+        cout << '\n';
+        FOR(i, 1, n) cout << Rand(1, oo) << ' ';
+    }
 }
 
 int main()
