@@ -19,10 +19,40 @@ using ii = pair<int, int>;
 template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
 template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
+int const N = 1e6 + 5;
+
+int n;
+
+int dp[N], par[N];
+int f[N], g[N];
+
+void Add(int u)
+{
+    dp[u] = 1;
+    int v = u;
+    while (u != 1)
+    {
+        v = u, u = par[u];
+        if (dp[v] > dp[f[u]]) g[u] = f[u], f[u] = v;
+        else if (v != f[u] && dp[v] > dp[g[u]]) g[u] = v;
+
+        if (u != 1 && !maxi(dp[u], max(dp[f[u]], dp[g[u]] + 1))) return;
+        if (u == 1) maxi(dp[u], dp[f[u]]);
+    }
+}
+
 int main()
 {
     ios_base::sync_with_stdio(false);
     cin.tie(0); cout.tie(0);
+
+    cin >> n;
+    FOR(i, 2, ++n)
+    {
+        int p; cin >> p;
+        par[i] = p, Add(i);
+        cout << dp[1] << ' ';
+    }
 
     return 0;
 }
