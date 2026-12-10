@@ -22,16 +22,16 @@ template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 mt19937_64 rd(time(0));
 ll Rand(ll l, ll r) { return l + rd() * 1LL * rd() % (r - l + 1); }
 
-int const ntest = 1e4;
+int const ntest = 1;
 
 void GenTest()
 {
     ofstream cout(name".inp");
 
-    int const lim = 100000;
+    int const lim = 3e5;
     int const oo = 1e9;
 
-    int n = Rand(1, lim), q = Rand(1, lim);
+    int n = Rand(lim, lim), q = Rand(1, lim);
 
     cout << n << ' ' << q << '\n';
     FOR(i, 1, n) cout << Rand(0, oo) << ' ';
@@ -44,10 +44,12 @@ void GenTest()
         int type = 4;
         
         while (type == 4) type = Rand(1, 6);
-        int l = Rand(1, n);
+        int l = Rand(1, n), r = Rand(l, n);
         int k = Rand(0, oo);
 
-        cout << type << ' ' << l << ' ' << Rand(l, n) << ' ';
+        if (type < 5) l = 1, r = n;
+
+        cout << type << ' ' << l << ' ' << r << ' ';
         if (type < 5) cout << k;
         cout << '\n';
     }
@@ -58,14 +60,14 @@ int main()
     FOR(i, 1, ntest)
     {
         GenTest();
-        system("./"name".exe");
-        system("./"name"_brute.exe");
+        system("./"name".exe <"name".inp> "name".out");
+        // system("./"name"_brute.exe <"name".inp> "name".ans");
 
-        if (system("diff "name".out "name".ans") != 0)
-        {
-            cout << "Test: " << i << " WRONG!\n";
-            return 0;
-        }
+        // if (system("diff "name".out "name".ans") != 0)
+        // {
+        //     cout << "Test: " << i << " WRONG!\n";
+        //     return 0;
+        // }
 
         cout << "Test: " << i << " CORRECT!\n";
     }

@@ -21,12 +21,102 @@ template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
 int const N = 3e5 + 5;
 int const MOD = 1e9 + 7;
+int const oo = 1e9 + 9;
 
 void Add(int &x, int const &y)
 {
     x += y;
     if (x >= MOD) x -= MOD;
 }
+
+struct SegmentTree
+{
+    vector<int> t[2], lz[2];
+    vector<int> sz;
+    int n;
+
+    void Build(int v, int l, int r, int a[], int b[])
+    {
+        sz[v] = r - l + 1;
+        if (l == r)
+        {
+            t[0][v] = a[l], t[1][v] = b[l];
+            return;
+        }
+
+        int mid = l + r >> 1;
+        Build(v << 1, l, mid, a, b);
+        Build(v << 1 | 1, mid + 1, r, a, b);
+
+        REP(i, 2) t[i][v] = (t[i][v << 1] + t[i][v << 1 | 1]) % MOD;
+    }
+
+    SegmentTree(int _n = 0)
+    {
+        n = _n;
+        t[0] = t[1] = lz[0] = lz[1] = sz = vector<int>(4 * n, 0);
+    }
+
+    void Lazy(int v)
+    {
+        REP(type, 2) if (lz[type][v])
+        {
+            FOR(u, v << 1, v << 1 | 1)
+            {
+                t[type][u] = (t[type][u] + (ll)lz[type][v] * sz[u]) % MOD;
+                Add(lz[type][u], lz[type][v]);
+            }
+
+            lz[type][v] = 0;
+        }
+    }
+
+    void Update(int v, int l, int r, int left, int right, int k, int type)
+    {
+        if (l > right || r < left) return;
+        if ((type != 2 && left <= l && right >= r) || (type == 2 && l == r))
+        {
+            t[type][v] = (t[type][v] + (ll)k * sz[v]) % MOD;
+            Add(lz[type][v], k);
+
+            return;
+        }
+
+        Lazy(v);
+        int mid = l + r >> 1;
+
+        Update(v << 1, l, mid, left, right, k, type);
+        Update(v << 1 | 1, mid + 1, r, left, right, k, type);
+
+        REP(i, 2) t[i][v] = (t[i][v << 1] + t[i][v << 1 | 1]) % MOD;
+    }
+
+    int Get(int v, int l, int r, int left, int right, int type)
+    {
+        if (l > right || r < left) return 0;
+        if (left <= l && right >= r) return t[type][v];
+
+        Lazy(v);
+        int mid = l + r >> 1;
+
+        int val1 = Get(v << 1, l, mid, left, right, type);
+        int val2 = Get(v << 1 | 1, mid + 1, r, left, right, type);
+
+        return (val1 + val2) % MOD;
+    }
+
+    void Update(int l, int r, int k, int type)
+    {
+        if (l < 1 || r > n || l > r) return;
+        Update(1, 1, n, l, r, k, type);
+    }
+
+    int Get(int l, int r, int type)
+    {
+        if (l < 1 || r > n || l > r) return 0;
+        return Get(1, 1, n, l, r, type);
+    }
+};
 
 int n, q;
 int a[N], b[N];
@@ -35,8 +125,10 @@ namespace Sub1
 {
     bool CheckSub() { return n <= 5000 && q <= 5000; }
 
+    ll aa[N];
     void Process()
     {
+        FOR(i, 1, n) aa[i] = a[i];
         while (q--)
         {
             int type, l, r, k;
@@ -44,19 +136,19 @@ namespace Sub1
 
             if (type < 5) cin >> k;
 
-            if (type == 1) FOR(i, l, r) Add(a[i], k);
+            if (type == 1) FOR(i, l, r) aa[i] += k;
             if (type == 2) FOR(i, l, r) Add(b[i], k);
-            if (type == 3) FOR(i, l, r) b[i] = (b[i] + (ll)k * a[i]) % MOD;
+            if (type == 3) FOR(i, l, r) b[i] = (b[i] + (ll)k * (aa[i] % MOD)) % MOD;
             if (type == 4)
             {
-                int mn = *min_element(a + l, a + r + 1);
-                FOR(i, l, r) if (a[i] == mn) Add(b[i], k);
+                ll mn = *min_element(aa + l, aa + r + 1);
+                FOR(i, l, r) if (aa[i] == mn) Add(b[i], k);
             }
             
             if (type == 5)
             {
                 int res = 0;
-                FOR(i, l, r) Add(res, a[i]);
+                FOR(i, l, r) res = (res + aa[i]) % MOD;
                 cout << res << '\n';
             }
 
@@ -70,19 +162,44 @@ namespace Sub1
     }
 }
 
+namespace Sub4
+{
+    bool CheckSub() { return true; }
+
+    SegmentTree it;
+
+    void Process()
+    {
+        it = SegmentTree(n);
+        it.Build(1, 1, n, a, b);
+
+        while (q--)
+        {
+            int type, l, r, k;
+            cin >> type >> l >> r;
+
+            if (type < 5) cin >> k;
+            if (type < 3) it.Update(l, r, k, type - 1);
+            if (type == 3) it.Update(l, r, (ll)it.t[0][1] * k % MOD, 1);
+            if (type >= 5) cout << it.Get(l, r, type - 5) << '\n';
+        }
+    }
+}
+
 int main()
 {
     ios_base::sync_with_stdio(false);
     cin.tie(0); cout.tie(0);
 
-    freopen(name".inp", "r", stdin);
-    freopen(name".ans", "w", stdout);
+    // freopen(name".inp", "r", stdin);
+    // freopen(name".out", "w", stdout);
 
     cin >> n >> q;
     FOR(i, 1, n) cin >> a[i];
     FOR(i ,1, n) cin >> b[i];
 
     if (Sub1::CheckSub()) return Sub1::Process(), 0;
+    if (Sub4::CheckSub()) return Sub4::Process(), 0;
 
     return 0;
 }
