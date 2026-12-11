@@ -20,6 +20,7 @@ template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
 template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
 int const N = 5009;
+int const oo = 1e9 + 9;
 
 int n;
 int a[N];
@@ -58,14 +59,24 @@ namespace Sub2
 {
     bool CheckSub() { return true; }
 
-    int const N = 2009;
     int dp[N][N][2];
 
     void Process()
     {
-        FORD(l, n, 1) FOR(r, l, n) REP(t, 2)
+        FOR(l, 1, n) FOR(r, 1, n) dp[l][r][1] = oo;
+        FOR(i, 1, n) dp[i][i][0] = dp[i][i][1] = a[i];
+
+        FORD(l, n, 1) FOR(r, l + 1, n)
         {
+            int len = (r - l + 2) / 2;
+            FOR(u, l, r - len + 1) FOR(v, u + len - 1, r) if (u != l || v != r)
+            {
+                maxi(dp[l][r][0], dp[u][v][1]);
+                mini(dp[l][r][1], dp[u][v][0]);
+            }
         }
+
+        cout << dp[1][n][0];
     }
 }
 
