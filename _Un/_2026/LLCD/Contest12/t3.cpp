@@ -21,27 +21,19 @@ template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
 int const N = 2e5 + 5;
 
+set<int> adj[N];
+
 struct DSU
 {
     vector<int> par, sz;
-    vector<set<int>> adj;
     int n;
 
-    void MakeSet()
-    {
-        FOR(i, 1, n)
-        {
-            par[i] = i, sz[i] = 1;
-            adj[i].clear();
-        }
-    }
+    void MakeSet() { FOR(i, 1, n) par[i] = i, sz[i] = 1; }
 
     DSU(int _n = 0)
     {
         n = _n;
         par = sz = vector<int>(n + 5, 0);
-        adj.assign(n + 5, {});
-
         MakeSet();
     }
 
@@ -56,12 +48,11 @@ struct DSU
         sz[u] += sz[v];
         par[v] = u;
 
-        adj[u].insert(adj[v]);
+        adj[u].insert(all(adj[v]));
     }
 };
 
 int n, m;
-vector<int> adj[N];
 
 DSU dsu;
 
@@ -75,9 +66,24 @@ int main()
     {
         int u, v;
         cin >> u >> v;
-        adj[u].push_back(v);
-        adj[v].push_back(u);
+        adj[u].insert(v);
+        adj[v].insert(u);
     }
+
+    dsu = DSU(n);
+
+    ll res = 0;
+    FOR(u, 1, n)
+    {
+        for (auto &v : adj[u]) if (v < u) dsu.Union(u, v);
+        int r = dsu.Find(u);
+        // res += dsu.adj[r].upper_bound(u) - dsu.adj[r].begin();
+        for (auto &x : adj[r]) res += x > u;
+
+        cout << u << ' ' << res << '\n';
+    }
+
+    cout << res;
 
     return 0;
 }
