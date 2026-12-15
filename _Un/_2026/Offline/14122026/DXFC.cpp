@@ -25,8 +25,8 @@ int const oo = 1e9 + 9;
 int n, m;
 int x[N], y[N];
 
-int f[45];
-int xf[45], yf[45];
+ll f[65];
+ll xf[65], yf[65];
 
 int dx[] = {1, 0, -1, 0};
 int dy[] = {0, 1, 0, -1};
@@ -37,9 +37,9 @@ vector<int> vals;
 void Init()
 {
     f[0] = f[1] = f[2] = 1;
-    FOR(i, 3, 40) f[i] = f[i - 1] + f[i - 2];
+    FOR(i, 3, 61) f[i] = f[i - 1] + f[i - 2];
 
-    FOR(i, 0, 40)
+    FOR(i, 0, 60)
     {
         int d = i % 4;
         xf[i + 1] = xf[i] + dx[d] * f[i + 1];
@@ -50,7 +50,7 @@ void Init()
 int GetId(int x)
 {
     int id = lower_bound(all(vals), x) - vals.begin() + 1;
-    return vals[id - 1] == x ? id : 0;
+    return id <= sz(vals) && vals[id - 1] == x ? id : 0;
 }
 
 int Count(int l, int r, vector<int> &a)
@@ -97,7 +97,7 @@ int main()
         cin >> xq >> yq;
 
         int res = 0;
-        FOR(k, 1, 40)
+        FOR(k, 1, 60)
         {
             if (k & 1)
             {

@@ -69,7 +69,7 @@ namespace Sub2Better
 
     void Process()
     {
-        FOR(i, 1, n)  posB[b[i]] = i;
+        FOR(i, 1, n) posB[b[i]] = i;
         preMnA[0] = sufMnA[n + 1] = n + 1;
 
         FOR(i, 1, n)
@@ -86,7 +86,7 @@ namespace Sub2Better
 
         int res = 0;
         FOR(l, 1, n) FOR(r, l, n) if (l != 1 || r != n)
-            res += max(preMxA[l - 1], preMxA[r + 1]) - min(preMnA[l - 1], sufMnA[r + 1]) == n - (r - l + 1);
+            res += max(preMxA[l - 1], sufMxA[r + 1]) - min(preMnA[l - 1], sufMnA[r + 1]) + 1 == n - (r - l + 1);
 
         cout << res;
     }
@@ -132,14 +132,14 @@ int main()
     cin.tie(0); cout.tie(0);
 
     freopen(name".inp", "r", stdin);
-    freopen(name".ans", "w", stdout);
+    freopen(name".out", "w", stdout);
 
     cin >> n;
     FOR(i, 1, n) cin >> a[i];
     FOR(i, 1, n) cin >> b[i];
 
-    if (Sub2::CheckSub()) return Sub2::Process(), 0;
-    // if (Sub2Better::CheckSub()) return Sub2Better::Process(), 0;
+    // if (Sub2::CheckSub()) return Sub2::Process(), 0;
+    if (Sub2Better::CheckSub()) return Sub2Better::Process(), 0;
     if (Sub3::CheckSub()) return Sub3::Process(), 0;
 
     return 0;
