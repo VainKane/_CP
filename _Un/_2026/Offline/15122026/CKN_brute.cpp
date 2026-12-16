@@ -62,7 +62,7 @@ namespace Sub1
         {
             FOR(u, 1, n)
             {
-                FOR(j, 0, 30) dp[u][j] = -5e18;
+                FOR(j, 1, 30) dp[u][j] = -5e18;
                 dp[u][0] = d[u];
             }
 
@@ -149,7 +149,7 @@ int main()
     cin.tie(0); cout.tie(0);
 
     freopen(name".inp", "r", stdin);
-    freopen(name".out", "w", stdout);
+    freopen(name".ans", "w", stdout);
 
     cin >> n >> m >> k >> t;
     FOR(i, 1, n) cin >> d[i] >> c[i];

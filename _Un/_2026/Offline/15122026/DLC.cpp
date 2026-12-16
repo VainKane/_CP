@@ -24,7 +24,7 @@ mt19937_64 rd(time(0));
 ll Rand(ll l, ll r) { return l + (ll)rd() * rd() % (r - l + 1); }
 
 int const N = 509;
-int const lim = 4500;
+int const lim = 4900;
 
 int r, c, k, b, t, q, n;
 int a[N][2];
@@ -52,8 +52,8 @@ int Eval(int id[], bool s[])
     FOR(i, 1, r) FOR(j, 1, c / 2)
     {
         int idx = (i - 1) * (c / 2) + j;
-        bd[i][2 * j - 1] = a[id[idx]][s[idx] ^ (j & 1) ^ 1];
-        bd[i][2 * j] = a[id[idx]][s[idx] ^ (j & 1)];
+        bd[i][2 * j - 1] = a[id[idx]][s[idx]];
+        bd[i][2 * j] = a[id[idx]][s[idx] ^ 1];
     }
 
     int res = 0;
@@ -85,7 +85,6 @@ int main()
     auto startTime = chrono::steady_clock::now();
     while (chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - startTime).count() <= lim)
     {
-        cerr << resVal << '\n';
         bool opt = false;
 
         FOR(i, 1, n) FOR(j, i + 1, n)
@@ -118,9 +117,6 @@ int main()
             val = Eval(id, s);
         }
     }
-
-    Eval(resId, resS);
-    FOR(i, 1, r) FOR(j, 1, c) cout << bd[i][j] << " \n"[j == c];
 
     FOR(i, 1, n) cout << resId[i] << ' ';
     cout << '\n';

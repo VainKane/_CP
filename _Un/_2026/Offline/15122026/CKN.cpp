@@ -27,7 +27,7 @@ int n, m, k, t;
 int d[N], c[N];
 vector<int> adj[N];
 
-ll dp[N][31][31][2];
+int dp[N][31][31][2];
 
 int pw[31];
 int deg[N], topo[N];
@@ -62,6 +62,7 @@ int main()
         cin >> u >> v;
         u++, v++;
         adj[u].push_back(v);
+        deg[v]++;
     }
 
     pw[0] = 1;
@@ -69,32 +70,34 @@ int main()
 
     BFS();
 
-    memset(dp, -0x3f, sizeof dp);
+    memset(dp, -1, sizeof dp);
     FOR(u, 1, n)
     {
-        dp[u][0][0][0] = d[1];
-        if (k) dp[u][1][0][1] = d[1];
+        dp[u][0][0][0] = d[u];
+        if (k) dp[u][1][0][1] = d[u];
     }
 
+    int res = 0;
     FOR(i, 1, n)
     {
         int u = topo[i];
-        FOR(j, 0, k) FOR(p, 0, min(n, 30)) REP(z, 2)
+        FOR(j, 0, min(k, 30)) FOR(p, 0, min(n, 30)) REP(z, 2) if (dp[u][j][p][z] != -1)
         {
-            int ci = z ? t : c[i];
-            REP(r, 2)
+            int cu = z ? t : c[u];
+            for (auto &v : adj[u]) REP(r, 2)
             {
-                int ci1 = r ? t : c[i + 1];
-                int b = ci == ci1 ? p + 1 : 0;
+                int cv = r ? t : c[v];
+                int b = cu == cv ? p + 1 : 0;
 
-                maxi(dp[!cur][j + r][b][r], min((ll)oo, dp[cur][j][p][z] + ll(d[i + 1]) * pw[b]));
+                maxi(dp[v][j + r][b][r], (int)min((ll)oo, dp[u][j][p][z] + (ll)d[v] * pw[b]));
             }
+
+            maxi(res, dp[u][j][p][z]);
+            if (res > 1e9) return !(cout << -1);
         }
     }
 
-    ll res = 0;
-    FOR(j, 0, k) FOR(p, 0, min(n, 30)) REP(z, 2) maxi(res, dp[cur][j][p][z]);
-    cout << (res <= 1e9 ? res : -1);
+    cout << res;
 
     return 0;
 }
