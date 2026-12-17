@@ -106,6 +106,8 @@ namespace Sub3
     bool mark[3][N];
     int pre[3][N], suf[3][N];
 
+    ll res[N];
+
     void Process()
     {
         REP(i, 3)
@@ -115,12 +117,18 @@ namespace Sub3
             FORD(j, n, 1) suf[i][j] = suf[i][j + 1] + mark[i][j];
         }
 
-        FOR(i, 1, n)
+        REP(i, 3) REP(j, 3) if (i != j) REP(k, 3) if (k != i && k != j) REP(id, sz[i])
         {
-            ll res = 0;
-            REP(j, 3) if (i != j) REP(k, 3) if (k != i && k != j) res += (ll)pre[j][i] * suf[k][i];
-            cout << res << ' ';
+            int u = nodes[i][id];
+            res[u] += (ll)pre[j][u - 1] * suf[k][u + 1];
+            if (i < j && mark[i][u] & mark[j][u])
+            {
+                res[u] += pre[k][u - 1] + suf[k][u + 1];
+                res[u] += j < k && mark[k][u];
+            }
         }
+
+        FOR(u, 1, n) cout << res[u] << ' ';
     }
 }
 
@@ -148,7 +156,7 @@ int main()
         REP(j, sz[i]) cin >> nodes[i][j], nodes[i][j]++;
     }
 
-    // if (Sub2::CheckSub()) return Sub2::Process(), 0;
+    if (Sub2::CheckSub()) return Sub2::Process(), 0;
     if (Sub3::CheckSub()) return Sub3::Process(), 0;
 
     return 0;

@@ -28,18 +28,25 @@ void GenTest()
 {
     ofstream cout(name".inp");
 
-    int const lim = 10;
-    int const oo = 1e9;
+    int const lim = 100;
+    int const oo = 10;
 
     int n = Rand(1, lim);
 
     cout << n << '\n';
-    FOR(i, 2, n) cout << Rand(1, i - 1) - 1 << ' ' << i - 1 << ' ' << Rand(1, oo) << '\n';
+    FOR(i, 2, n) cout << i - 2 << ' ' << i - 1 << ' ' << Rand(1, oo) << '\n';
 
-    REP(i, 3)
+    int id[n + 1];
+    FOR(i, 1, n) id[i] = i;
+
+    REP(haha, 3)
     {
-        int n = Rand(1, n);
-        // cout k
+        shuffle(id + 1, id + n + 1, rd);
+        int k = Rand(1, n);
+
+        cout << k << '\n';
+        FOR(i, 1, k) cout << id[i] - 1 << ' ';
+        cout << '\n';
     }
 
     // int n = Rand(1, lim), m = Rand(n - 1, lim);

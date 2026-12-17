@@ -1,5 +1,7 @@
+#pragma GCC optimize("O3,Ofast,unroll-loops")
+#pragma GCC target("avx2,bmi,bmi2,lzcnt,popcnt")
+
 #include <bits/stdc++.h>
-#include <cassert>
 
 using namespace std;
 
@@ -12,7 +14,7 @@ using namespace std;
 #define sz(v) ((int)v.size())
 #define F first
 #define S second
-#define name "t33"
+#define name "t3310"
 
 using ll = long long;
 using ii = pair<int, int>;
@@ -24,7 +26,7 @@ mt19937_64 rd(time(0));
 ll Rand(ll l, ll r) { return l + (ll)rd() * rd() % (r - l + 1); }
 
 int const N = 509;
-int const lim = 15 * 1000;
+int const lim = 20 * 60 * 1000;
 
 string sHaha = "xo.";
 int sId[256];
@@ -65,6 +67,7 @@ int Eval()
         if (i >= 3) res += a[i - 2][j] == a[i - 1][j] && a[i - 1][j] == a[i][j];
         if (j >= 3) res += a[i][j - 2] == a[i][j - 1] && a[i][j - 1] == a[i][j];
         if (i >= 3 && j >= 3) res += a[i - 2][j - 2] == a[i - 1][j - 1] && a[i - 1][j - 1] == a[i][j];
+        if (i >= 3 && j + 2 <= n) res += a[i - 2][j + 2] == a[i - 1][j + 1] && a[i - 1][j + 1] == a[i][j];
     }
 
     return res;
@@ -102,33 +105,35 @@ int main()
     auto startTime = chrono::steady_clock::now();
     while (chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - startTime).count() <= lim)
     {
-        cerr << resVal << '\n';
+        cerr << fixed << setprecision(2) << chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - startTime).count() / (double)lim * 100 << "%: " << resVal << '\n';
         bool opt = false;
 
-        // FOR(i, 1, m)
-        // {
-        //     auto SwapOpt = [=](int j)
-        //     {
-        //         REP(haha, n)
-        //         {
-        //             int k = GetRand(s[i][1]);
-        //             s[i][0].erase(j), s[i][0].insert(k);
-        //             s[i][1].erase(k), s[i][1].insert(j);
+        REP(hihi, 100)
+        {
+            int i = Rand(1, m);
+            if (cnt[i] == c[i]) continue;
 
-        //             if (mini(val, Eval())) return true;
-        //             s[i][0].erase(k), s[i][0].insert(j);
-        //             s[i][1].erase(j), s[i][1].insert(k);
-        //         }
+            auto SwapOpt = [=]()
+            {
+                for (auto &j : s[i][0]) REP(haha, 5)
+                {
+                    int k = GetRand(s[i][1]);
+                    s[i][1].erase(k), s[i][1].insert(j);
 
-        //         return false;
-        //     };
+                    if (mini(val, Eval()))
+                    {
+                        s[i][0].erase(j), s[i][0].insert(k);
+                        return true;
+                    }
 
-        //     for (auto &j : s[i][0]) if (SwapOpt(j))
-        //     {
-        //         opt = true;
-        //         break;
-        //     }
-        // }
+                    s[i][1].erase(j), s[i][1].insert(k);
+                }
+
+                return false;
+            };
+
+            opt |= SwapOpt();
+        }
 
         if (mini(resVal, val)) SetRes();
         if (!opt)
