@@ -29,57 +29,109 @@ vector<ii> adj[N];
 int nodes[3][N];
 int sz[3];
 
-int up[LOG][2 * N];
-int pos[N];
-int timer = 0;
-
-ll d[N];
-int res[N];
-
-bool cmp(int u, int v) { return pos[u] < pos[v]; }
-
-void DFS(int u, int p)
+namespace Sub2
 {
-    up[0][++timer] = u;
-    pos[u] = timer;
-
-    for (auto &e : adj[u])
+    bool CheckSub() { return n <= 200; }
+    
+    int up[LOG][2 * N];
+    int pos[N];
+    int timer = 0;
+    
+    ll d[N];
+    int res[N];
+    
+    bool cmp(int u, int v) { return pos[u] < pos[v]; }
+    
+    void DFS(int u, int p)
     {
-        int v = e.F, w = e.S;
-        if (v == p) continue;
-
-        d[v] = d[u] + w;
-        DFS(v, u);
         up[0][++timer] = u;
+        pos[u] = timer;
+    
+        for (auto &e : adj[u])
+        {
+            int v = e.F, w = e.S;
+            if (v == p) continue;
+    
+            d[v] = d[u] + w;
+            DFS(v, u);
+            up[0][++timer] = u;
+        }
+    }
+    
+    void Build()
+    {
+        FOR(j, 1, 31 - __builtin_clz(timer)) FOR(i, 1, timer - MK(j) + 1)
+            up[j][i] = min(up[j - 1][i], up[j - 1][i + MK(j - 1)], cmp);
+    }
+    
+    int LCA(int u, int v)
+    {
+        u = pos[u], v = pos[v];
+        if (u > v) swap(u, v);
+    
+        int k = 31 - __builtin_clz(v - u + 1);
+        return min(up[k][u], up[k][v - MK(k) + 1], cmp);
+    }
+    
+    ll Dist(int u, int v) { return d[u] + d[v] - 2 * d[LCA(u, v)]; }
+    ll Dist(int z, int i, int j, int k) { return Dist(z, nodes[0][i]) + Dist(z, nodes[1][j]) + Dist(z, nodes[2][k]); }
+    
+    void Process()
+    {        
+        DFS(1, -1);
+        Build();
+        
+        int can[6];
+        REP(i, sz[0]) REP(j, sz[1]) REP(k, sz[2])
+        {
+            can[0] = nodes[0][i], can[1] = nodes[1][j], can[2] = nodes[2][k];
+        
+            can[3] = LCA(can[0], can[1]);
+            can[4] = LCA(can[1], can[2]);
+            can[5] = LCA(can[0], can[2]);
+        
+            pair<ll, int> mn = {oo, 0};
+            REP(id, 6) mini(mn, {Dist(can[id], i, j, k), can[id]});
+            res[mn.S]++;
+        }
+        
+        FOR(u, 1, n) cout << res[u] << ' ';
     }
 }
 
-void Build()
+namespace Sub3
 {
-    FOR(j, 1, 31 - __builtin_clz(timer)) FOR(i, 1, timer - MK(j) + 1)
-        up[j][i] = min(up[j - 1][i], up[j - 1][i + MK(j - 1)], cmp);
+    bool CheckSub() { return true; }
+
+    bool mark[3][N];
+    int pre[3][N], suf[3][N];
+
+    void Process()
+    {
+        REP(i, 3)
+        {
+            REP(j, sz[i]) mark[i][nodes[i][j]] = 1;
+            FOR(j, 1, n) pre[i][j] = pre[i][j - 1] + mark[i][j];
+            FORD(j, n, 1) suf[i][j] = suf[i][j + 1] + mark[i][j];
+        }
+
+        FOR(i, 1, n)
+        {
+            ll res = 0;
+            REP(j, 3) if (i != j) REP(k, 3) if (k != i && k != j) res += (ll)pre[j][i] * suf[k][i];
+            cout << res << ' ';
+        }
+    }
 }
-
-int LCA(int u, int v)
-{
-    u = pos[u], v = pos[v];
-    if (u > v) swap(u, v);
-
-    int k = 31 - __builtin_clz(v - u + 1);
-    return min(up[k][u], up[k][v - MK(k) + 1], cmp);
-}
-
-ll Dist(int u, int v) { return d[u] + d[v] - 2 * d[LCA(u, v)]; }
-ll Dist(int z, int i, int j, int k) { return Dist(z, nodes[0][i]) + Dist(z, nodes[1][j]) + Dist(z, nodes[2][k]); }
 
 int main()
 {
     ios_base::sync_with_stdio(false);
     cin.tie(0); cout.tie(0);
-
+    
     freopen(name".inp", "r", stdin);
     freopen(name".out", "w", stdout);
-
+    
     cin >> n;
     FOR(i, 2, n)
     {
@@ -96,24 +148,8 @@ int main()
         REP(j, sz[i]) cin >> nodes[i][j], nodes[i][j]++;
     }
 
-    DFS(1, -1);
-    Build();
-
-    int can[6];
-    REP(i, sz[0]) REP(j, sz[1]) REP(k, sz[2])
-    {
-        can[0] = nodes[0][i], can[1] = nodes[1][j], can[2] = nodes[2][k];
-
-        can[3] = LCA(can[0], can[1]);
-        can[4] = LCA(can[1], can[2]);
-        can[5] = LCA(can[0], can[2]);
-
-        pair<ll, int> mn = {oo, 0};
-        REP(id, 6) mini(mn, {Dist(can[id], i, j, k), can[id]});
-        res[mn.S]++;
-    }
-
-    FOR(u, 1, n) cout << res[u] << ' ';
+    // if (Sub2::CheckSub()) return Sub2::Process(), 0;
+    if (Sub3::CheckSub()) return Sub3::Process(), 0;
 
     return 0;
 }

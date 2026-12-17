@@ -11,7 +11,7 @@ using namespace std;
 #define sz(v) ((int)v.size())
 #define F first
 #define S second
-#define name "CKN"
+#define name "NVDS"
 
 using ll = long long;
 using ii = pair<int, int>;
@@ -28,19 +28,30 @@ void GenTest()
 {
     ofstream cout(name".inp");
 
-    int const lim = 2;
-    int const oo = 10;
+    int const lim = 10;
+    int const oo = 1e9;
 
-    int n = Rand(1, lim), m = Rand(n - 1, lim);
-    cout << n << ' ' << m << ' ' << Rand(0, n) << ' ' << Rand(1, n) << '\n';
+    int n = Rand(1, lim);
 
-    FOR(i, 1, n) cout << Rand(1, oo) << ' ' << Rand(1, n) << '\n';
-    REP(haha, m)
+    cout << n << '\n';
+    FOR(i, 2, n) cout << Rand(1, i - 1) - 1 << ' ' << i - 1 << ' ' << Rand(1, oo) << '\n';
+
+    REP(i, 3)
     {
-        int u = Rand(1, n - 1), v = Rand(u + 1, n);
-        if (Rand(0, 1)) swap(u, v);
-        cout << u << ' ' << v << '\n';
+        int n = Rand(1, n);
+        // cout k
     }
+
+    // int n = Rand(1, lim), m = Rand(n - 1, lim);
+    // cout << n << ' ' << m << ' ' << Rand(0, n) << ' ' << Rand(1, n) << '\n';
+
+    // FOR(i, 1, n) cout << Rand(1, oo) << ' ' << Rand(1, n) << '\n';
+    // REP(haha, m)
+    // {
+    //     int u = Rand(1, n - 1), v = Rand(u + 1, n);
+    //     if (Rand(0, 1)) swap(u, v);
+    //     cout << u << ' ' << v << '\n';
+    // }
 }
 
 int main()
