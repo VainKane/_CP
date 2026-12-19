@@ -112,7 +112,6 @@ void Solve(int u)
         FOR(i, in[v], out[v])
         {
             int z = node[i];
-
             int x = d[z] ^ MK(s[cen] - 'a');
 
             f[z] += cnt[x];
