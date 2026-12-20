@@ -1,0 +1,63 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+#define FOR(i, a, b) for (int i = (a), _b = (b); i <= _b; i++)
+#define FORD(i, b, a) for (int i = (b), _a = (a); i >= _a; i--)
+#define REP(i, n) for (int i = 0, _n = (n); i < _n; i++)
+#define BIT(i, x) (((x) >> (i)) & 1)
+#define MK(i) (1LL << (i))
+#define all(v) v.begin(), v.end()
+#define sz(v) ((int)v.size())
+#define F first
+#define S second
+#define name "CTCD"
+
+using ll = long long;
+using ii = pair<int, int>;
+
+template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
+template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
+
+int const N = 1e6 + 5;
+int const LOG = 20;
+
+int n, b;
+int c[N];
+vector<int> adj[N];
+
+vector<int> leaf;
+int cnt[N];
+
+int res[N];
+
+void DFS(int u, int p)
+{
+    maxi(res[c[u]], ++cnt[c[u]]);
+    for (auto &v : adj[u]) if (v != p) DFS(v, u);
+    cnt[c[u]]--;
+}
+
+int main()
+{
+    ios_base::sync_with_stdio(false);
+    cin.tie(0); cout.tie(0);
+
+    freopen(name".inp", "r", stdin);
+    freopen(name".ans", "w", stdout);
+
+    cin >> n >> b;
+    FOR(i, 1, n)
+    {
+        int p; cin >> p >> c[i];
+        if (p == 0) continue;
+
+        adj[i].push_back(p);
+        adj[p].push_back(i);
+    }
+
+    FOR(u, 1, n) if (sz(adj[u]) <= 1) DFS(u, -1);
+    FOR(i, 1, b) cout << res[i] << '\n';
+
+    return 0;
+}
