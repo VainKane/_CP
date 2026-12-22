@@ -20,7 +20,6 @@ template <class T> bool maxi(T &x, T const &y) { return x < y ? x = y, 1 : 0; }
 template <class T> bool mini(T &x, T const &y) { return x > y ? x = y, 1 : 0; }
 
 int const N = 1e6 + 5;
-int const LOG = 20;
 
 int n, b;
 int c[N];
