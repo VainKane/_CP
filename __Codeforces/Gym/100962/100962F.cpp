@@ -51,6 +51,7 @@ int pos[N];
 int timer, ttimer;
 
 Query qr[N];
+bool mark[N];
 int cnt[N];
 
 int res[N];
@@ -60,6 +61,7 @@ void Init()
     FOR(i, 1, 2 * n)
     {
         int id = bkId[i] = (i - 1) / BK + 1;
+        if (i > n) continue;
         if (!bkL[id]) bkL[id] = i;
         bkR[id] = i;
     }
@@ -72,7 +74,7 @@ void DFS(int u, int p)
     in[u] = ++ttimer;
     node[ttimer] = u;
 
-    up[0][u] = ++timer;
+    up[0][++timer] = u;
     pos[u] = timer;
 
     for (auto &e : adj[u])
@@ -80,12 +82,13 @@ void DFS(int u, int p)
         int v = e.F, w = e.S;
         if (v == p) continue;
 
-        par[v] = w;
+        par[v] = w + 1;
         DFS(v, u);
         up[0][++timer] = u;
     }
 
     out[u] = ++ttimer;
+    node[ttimer] = u;
 }
 
 void Build()
@@ -103,21 +106,21 @@ int LCA(int u, int v)
     return min(up[k][u], up[k][v - MK(k) + 1], cmp);
 }
 
-void Update(int u, int delta)
+void Toggle(int u)
 {
     if (u == 1 || par[u] > n) return;
 
-    int w = par[u];
-    cnt[w] += delta;
+    int w = par[u], id = bkId[w];
+    mark[u] ^= 1;
 
-    bkCnt[bkId[w]] -= cnt[w] == 0;
-    bkCnt[bkId[w]] += cnt[w] == 1 && delta == 1;
+    if (mark[u]) bkCnt[id] += ++cnt[w] == 1;
+    else bkCnt[id] -= !--cnt[w];
 }
 
 int Get()
 {
-    FOR(id, bkId[1], bkId[n]) if (bkCnt[id] != BK) FOR(i, bkL[id], bkR[id]) if (!cnt[i]) return i; 
-    return -1;
+    FOR(id, bkId[1], bkId[n]) if (bkCnt[id] != BK) FOR(i, bkL[id], bkR[id]) if (!cnt[i]) return i - 1;
+    return n;
 }
 
 int main()
@@ -150,16 +153,16 @@ int main()
         else qr[i] = {out[u], in[v], i};
     }
 
-    // sort(qr + 1, qr + q + 1);
+    sort(qr + 1, qr + q + 1);
 
     int l = 1, r = 0;
     FOR(i, 1, q)
     {
-        while (r < qr[i].r) Update(node[++r], 1);
-        while (r > qr[i].r) Update(node[r--], -1);
+        while (r < qr[i].r) Toggle(node[++r]);
+        while (r > qr[i].r) Toggle(node[r--]);
 
-        while (l > qr[i].l) Update(node[--l], 1);
-        while (l < qr[i].l) Update(node[l++], -1);
+        while (l > qr[i].l) Toggle(node[--l]);
+        while (l < qr[i].l) Toggle(node[l++]);
 
         res[qr[i].id] = Get();
     }
